@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { apiUrl } from "utils/api";
 import {
   Box,
   Typography,
@@ -49,6 +50,7 @@ const fmt = (s) => {
 };
 
 const live = (task) => {
+  if (!task) return 0;
   if (!task.isRunning || !task.lastResumedAt) return task.totalTime || 0;
   return (task.totalTime || 0) + Math.floor((Date.now() - new Date(task.lastResumedAt).getTime()) / 1000);
 };
@@ -266,22 +268,22 @@ const EmployeeTasks = () => {
 
   const fetchTasks = useCallback(async () => {
     try {
-      const r = await fetch("http://localhost:5000/employee/task/my-tasks", {
+      const r = await fetch(apiUrl("/employee/task/my-tasks"), {
         headers: { Authorization: `Bearer ${token}` },
       });
       const d = await r.json();
       setTasks(Array.isArray(d) ? d : []);
-    } catch (e) { console.log(e); }
+    } catch (e) { console.error(e); setTasks([]); }
   }, [token]);
 
   const callAction = async (id, action) => {
     setLoading(true);
     try {
-      await fetch(`http://localhost:5000/employee/task/${id}/${action}`, {
+      await fetch(apiUrl(`/employee/task/${id}/${action}`), {
         method: "PUT", headers: { Authorization: `Bearer ${token}` },
       });
       await fetchTasks();
-    } catch (e) { console.log(e); }
+    } catch (e) { console.error(e); }
     finally { setLoading(false); }
   };
 
@@ -291,10 +293,11 @@ const EmployeeTasks = () => {
     return () => clearInterval(t);
   }, [fetchTasks]);
 
-  const columns = STATUSES.map(s => ({ status: s, tasks: tasks.filter(t => t.status === s) }));
-  const activeTask = tasks.find(t => t.isRunning);
-  const total = tasks.length;
-  const done = tasks.filter(t => t.status === "Completed").length;
+  const safeTasks = Array.isArray(tasks) ? tasks : [];
+  const columns = STATUSES.map(s => ({ status: s, tasks: safeTasks.filter(t => t.status === s) }));
+  const activeTask = safeTasks.find(t => t.isRunning);
+  const total = safeTasks.length;
+  const done = safeTasks.filter(t => t.status === "Completed").length;
 
   const thinScroll = {
     "&::-webkit-scrollbar": { width: "3px", height: "3px" },

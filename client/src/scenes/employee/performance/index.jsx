@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { apiUrl } from "utils/api";
 import {
   Box,
   Card,
@@ -24,15 +25,15 @@ const EmployeePerformance = () => {
 
   const fetchStats = async () => {
     try {
-      const response = await fetch("http://localhost:5000/employee/dashboard/stats", {
+      const response = await fetch(apiUrl("/employee/dashboard/stats"), {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("employeeToken")}`,
         },
       });
       const data = await response.json();
-      setStats(data);
+      setStats(data || {});
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   };
 
@@ -45,8 +46,8 @@ const EmployeePerformance = () => {
   }
 
   const completionRate =
-    stats.totalTasks > 0
-      ? Math.round((stats.completedTasks / stats.totalTasks) * 100)
+    (stats.totalTasks || 0) > 0
+      ? Math.round(((stats.completedTasks || 0) / stats.totalTasks) * 100)
       : 0;
 
   const statCards = [

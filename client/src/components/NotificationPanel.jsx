@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { apiUrl } from "utils/api";
 import {
   Box,
   Badge,
@@ -35,8 +36,8 @@ const NotificationPanel = ({ isEmployee = false }) => {
 
   const tokenKey = isEmployee ? "employeeToken" : "token";
   const baseUrl = isEmployee
-    ? "http://localhost:5000/notifications/employee"
-    : "http://localhost:5000/notifications/admin";
+    ? apiUrl("/notifications/employee")
+    : apiUrl("/notifications/admin");
 
   const fetchUnreadCount = useCallback(async () => {
     try {
@@ -44,8 +45,11 @@ const NotificationPanel = ({ isEmployee = false }) => {
         headers: { Authorization: `Bearer ${localStorage.getItem(tokenKey)}` },
       });
       const data = await res.json();
-      setUnreadCount(data.count || 0);
-    } catch (_) {}
+      setUnreadCount(data?.count || 0);
+    } catch (error) {
+      console.error(error);
+      setUnreadCount(0);
+    }
   }, [baseUrl, tokenKey]);
 
   const fetchNotifications = async () => {
@@ -55,7 +59,10 @@ const NotificationPanel = ({ isEmployee = false }) => {
       });
       const data = await res.json();
       setNotifications(Array.isArray(data) ? data : []);
-    } catch (_) {}
+    } catch (error) {
+      console.error(error);
+      setNotifications([]);
+    }
   };
 
   const markAllRead = async () => {
@@ -65,8 +72,12 @@ const NotificationPanel = ({ isEmployee = false }) => {
         headers: { Authorization: `Bearer ${localStorage.getItem(tokenKey)}` },
       });
       setUnreadCount(0);
-      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
-    } catch (_) {}
+      setNotifications((prev) =>
+        (Array.isArray(prev) ? prev : []).map((n) => ({ ...n, isRead: true }))
+      );
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   // Poll every 15 seconds
@@ -121,7 +132,7 @@ const NotificationPanel = ({ isEmployee = false }) => {
           <Typography variant="h5" fontWeight="bold">
             Notifications
           </Typography>
-          {notifications.length > 0 && (
+          {(notifications?.length || 0) > 0 && (
             <Button size="small" onClick={markAllRead}>
               Mark all read
             </Button>
@@ -130,7 +141,7 @@ const NotificationPanel = ({ isEmployee = false }) => {
 
         {/* LIST */}
         <Box sx={{ overflowY: "auto", maxHeight: 380 }}>
-          {notifications.length === 0 ? (
+          {(notifications?.length || 0) === 0 ? (
             <Box p="2rem" textAlign="center">
               <Typography color={theme.palette.secondary[300]}>
                 No notifications yet.
@@ -138,7 +149,7 @@ const NotificationPanel = ({ isEmployee = false }) => {
             </Box>
           ) : (
             <List disablePadding>
-              {notifications.map((n, i) => (
+              {(notifications || []).map((n, i) => (
                 <React.Fragment key={n._id}>
                   <ListItem
                     alignItems="flex-start"
@@ -166,7 +177,7 @@ const NotificationPanel = ({ isEmployee = false }) => {
                       }
                     />
                   </ListItem>
-                  {i < notifications.length - 1 && <Divider />}
+                  {i < (notifications?.length || 0) - 1 && <Divider />}
                 </React.Fragment>
               ))}
             </List>

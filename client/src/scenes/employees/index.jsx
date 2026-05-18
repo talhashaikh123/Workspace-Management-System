@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { apiUrl } from "utils/api";
 import {
   Box,
   Card,
@@ -53,30 +54,31 @@ const Employees = () => {
     try {
       const endpoint =
         tab === 0
-          ? "http://localhost:5000/employee/approval/pending"
+          ? apiUrl("/employee/approval/pending")
           : tab === 1
-          ? "http://localhost:5000/employee/approval/approved"
-          : "http://localhost:5000/employee/approval/all";
+          ? apiUrl("/employee/approval/approved")
+          : apiUrl("/employee/approval/all");
 
       const res = await fetch(endpoint, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
-      setEmployees(data);
+      setEmployees(Array.isArray(data) ? data : []);
     } catch (err) {
-      console.log(err);
+      console.error(err);
+      setEmployees([]);
     }
   };
 
   const handleApprove = async (id) => {
     try {
-      await fetch(`http://localhost:5000/employee/approval/${id}/approve`, {
+      await fetch(apiUrl(`/employee/approval/${id}/approve`), {
         method: "PUT",
         headers: { Authorization: `Bearer ${token}` },
       });
       fetchEmployees();
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   };
 
@@ -88,7 +90,7 @@ const Employees = () => {
 
   const handleReject = async () => {
     try {
-      await fetch(`http://localhost:5000/employee/approval/${selectedId}/reject`, {
+      await fetch(apiUrl(`/employee/approval/${selectedId}/reject`), {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -99,21 +101,21 @@ const Employees = () => {
       setRejectDialogOpen(false);
       fetchEmployees();
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   };
 
   const handleSyncTeam = async () => {
     try {
-      const res = await fetch("http://localhost:5000/employee/approval/sync-team", {
+      const res = await fetch(apiUrl("/employee/approval/sync-team"), {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
-      setSyncMsg(data.message);
+      setSyncMsg(data?.message || "Team sync completed.");
       setTimeout(() => setSyncMsg(""), 4000);
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   };
 
@@ -156,7 +158,7 @@ const Employees = () => {
         </Button>
       </Box>
 
-      {employees.length === 0 ? (
+      {(employees?.length || 0) === 0 ? (
         <Card sx={{ mt: "2rem", backgroundColor: theme.palette.background.alt, borderRadius: "1rem", p: "2rem", textAlign: "center" }}>
           <Typography color={theme.palette.secondary[300]}>
             {tab === 0 ? "No pending requests." : tab === 1 ? "No approved employees yet." : "No employees found."}
@@ -170,7 +172,7 @@ const Employees = () => {
           gap="1.5rem"
           sx={{ "& > div": { gridColumn: isNonMobile ? undefined : "span 3" } }}
         >
-          {employees.map((emp) => (
+          {(employees || []).map((emp) => (
             <Card
               key={emp._id}
               sx={{ backgroundColor: theme.palette.background.alt, borderRadius: "1rem" }}

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { apiUrl } from "utils/api";
 
 import {
   Box,
@@ -28,7 +29,7 @@ const Insights = () => {
   // FETCH INSIGHTS
   const fetchInsights = async () => {
     try {
-      const response = await fetch("http://localhost:5000/insight/all", {
+      const response = await fetch(apiUrl("/insight/all"), {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
@@ -36,9 +37,9 @@ const Insights = () => {
 
       const data = await response.json();
 
-      setInsightData(data);
+      setInsightData(data || {});
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   };
 
@@ -49,6 +50,7 @@ const Insights = () => {
   if (!insightData) {
     return <Box m="2rem">Loading...</Box>;
   }
+  const insights = Array.isArray(insightData.insights) ? insightData.insights : [];
 
   // ICONS
   const getInsightIcon = (type) => {
@@ -157,7 +159,7 @@ const Insights = () => {
 
       {/* INSIGHT CARDS */}
       <Box mt="2rem" display="flex" flexDirection="column" gap="1.5rem">
-        {insightData.insights.map((insight, index) => (
+        {insights.map((insight, index) => (
           <Card
             key={index}
             sx={{

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { apiUrl } from "utils/api";
 import {
   Box,
   Button,
@@ -32,7 +33,7 @@ const EmployeeRegister = () => {
       return;
     }
     try {
-      const response = await fetch("http://localhost:5000/employee/auth/register", {
+      const response = await fetch(apiUrl("/employee/auth/register"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, password, department, position, phone, joinDate }),
@@ -41,12 +42,13 @@ const EmployeeRegister = () => {
       const data = await response.json();
 
       if (!response.ok) {
-        setError(data.message || "Registration failed");
+        setError(data?.message || "Registration failed");
         return;
       }
 
       setSubmitted(true);
     } catch (err) {
+      console.error(err);
       setError("Something went wrong. Please try again.");
     }
   };

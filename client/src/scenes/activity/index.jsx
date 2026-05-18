@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { apiUrl } from "utils/api";
 
 import {
   Box,
@@ -19,7 +20,7 @@ const Activity = () => {
   // FETCH ACTIVITIES
   const fetchActivities = async () => {
     try {
-      const response = await fetch("http://localhost:5000/activity/all", {
+      const response = await fetch(apiUrl("/activity/all"), {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
@@ -27,9 +28,10 @@ const Activity = () => {
 
       const data = await response.json();
 
-      setActivities(data);
+      setActivities(Array.isArray(data) ? data : []);
     } catch (error) {
-      console.log(error);
+      console.error(error);
+      setActivities([]);
     }
   };
 
@@ -45,7 +47,7 @@ const Activity = () => {
       />
 
       <Box mt="2rem" display="flex" flexDirection="column" gap="1.5rem">
-        {activities.map((activity) => (
+        {(activities || []).map((activity) => (
           <Card
             key={activity._id}
             sx={{

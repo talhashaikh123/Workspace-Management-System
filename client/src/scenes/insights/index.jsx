@@ -2,6 +2,7 @@ import React, {
   useEffect,
   useState,
 } from "react";
+import { apiUrl } from "utils/api";
 
 import {
   Box,
@@ -34,7 +35,7 @@ const MonthlyReports = () => {
       try {
 
         const response = await fetch(
-          "http://localhost:5000/report/monthly",
+          apiUrl("/report/monthly"),
           {
             headers: {
               Authorization:
@@ -48,11 +49,11 @@ const MonthlyReports = () => {
         const data =
           await response.json();
 
-        setReportData(data);
+        setReportData(data || {});
 
       } catch (error) {
 
-        console.log(error);
+        console.error(error);
       }
     };
 
@@ -73,12 +74,17 @@ const MonthlyReports = () => {
 
   // PRODUCTIVITY RATE
   const productivityRate =
-    reportData.monthlyTasks > 0
+    (reportData.monthlyTasks || 0) > 0
       ? (
-          reportData.completedTasks /
+          (reportData.completedTasks || 0) /
           reportData.monthlyTasks
         ) * 100
       : 0;
+  const recentProjects = Array.isArray(
+    reportData.recentProjects
+  )
+    ? reportData.recentProjects
+    : [];
 
   return (
     <Box m="1.5rem 2.5rem">
@@ -334,7 +340,7 @@ const MonthlyReports = () => {
               Recent Projects
             </Typography>
 
-            {reportData.recentProjects.length ===
+            {recentProjects.length ===
             0 ? (
 
               <Typography>
@@ -343,7 +349,7 @@ const MonthlyReports = () => {
 
             ) : (
 
-              reportData.recentProjects.map(
+              recentProjects.map(
                 (project) => (
 
                   <Box

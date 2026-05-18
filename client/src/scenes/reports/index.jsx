@@ -2,6 +2,7 @@ import React, {
   useEffect,
   useState,
 } from "react";
+import { apiUrl } from "utils/api";
 
 import {
   Box,
@@ -33,7 +34,7 @@ const DailyReports = () => {
       try {
 
         const response = await fetch(
-          "http://localhost:5000/report/daily",
+          apiUrl("/report/daily"),
           {
             headers: {
               Authorization:
@@ -47,11 +48,11 @@ const DailyReports = () => {
         const data =
           await response.json();
 
-        setReportData(data);
+        setReportData(data || {});
 
       } catch (error) {
 
-        console.log(error);
+        console.error(error);
       }
     };
 
@@ -69,6 +70,11 @@ const DailyReports = () => {
       </Box>
     );
   }
+  const recentActivities = Array.isArray(
+    reportData.recentActivities
+  )
+    ? reportData.recentActivities
+    : [];
 
   return (
     <Box m="1.5rem 2.5rem">
@@ -262,7 +268,7 @@ const DailyReports = () => {
             Recent Workspace Activity
           </Typography>
 
-          {reportData.recentActivities.length ===
+          {recentActivities.length ===
           0 ? (
 
             <Typography>
@@ -271,7 +277,7 @@ const DailyReports = () => {
 
           ) : (
 
-            reportData.recentActivities.map(
+            recentActivities.map(
               (activity) => (
 
                 <Box

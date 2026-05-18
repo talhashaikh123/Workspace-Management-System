@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { apiUrl } from "utils/api";
 import {
   Box,
   Card,
@@ -232,18 +233,18 @@ const Workspace = () => {
 
   const fetchTasks = useCallback(async () => {
     try {
-      const r = await fetch("http://localhost:5000/task/all", { headers: { Authorization: `Bearer ${token}` } });
+      const r = await fetch(apiUrl("/task/all"), { headers: { Authorization: `Bearer ${token}` } });
       const d = await r.json();
       setTasks(Array.isArray(d) ? d : []);
-    } catch (e) { console.log(e); }
+    } catch (e) { console.error(e); setTasks([]); }
   }, [token]);
 
   const fetchEmployees = useCallback(async () => {
     try {
-      const r = await fetch("http://localhost:5000/task/employees", { headers: { Authorization: `Bearer ${token}` } });
+      const r = await fetch(apiUrl("/task/employees"), { headers: { Authorization: `Bearer ${token}` } });
       const d = await r.json();
       setEmployees(Array.isArray(d) ? d : []);
-    } catch (e) { console.log(e); }
+    } catch (e) { console.error(e); setEmployees([]); }
   }, [token]);
 
   useEffect(() => {
@@ -256,27 +257,27 @@ const Workspace = () => {
     if (!title.trim()) { showSnack("Title is required.", "error"); return; }
     if (!assignedToEmployee) { showSnack("Select an employee.", "warning"); return; }
     try {
-      const r = await fetch("http://localhost:5000/task/create", {
+      const r = await fetch(apiUrl("/task/create"), {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ title, description, priority, dueDate }),
       });
       const task = await r.json();
-      await fetch(`http://localhost:5000/task/${task._id}/assign-employee`, {
+      await fetch(apiUrl(`/task/${task._id}/assign-employee`), {
         method: "PUT",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ employeeId: assignedToEmployee }),
       });
-      showSnack(`Assigned to ${employees.find(e => e._id === assignedToEmployee)?.name || "employee"}.`);
+      showSnack(`Assigned to ${safeEmployees.find(e => e._id === assignedToEmployee)?.name || "employee"}.`);
       fetchTasks();
       setTitle(""); setDescription(""); setPriority("Medium"); setDueDate(""); setAssignedToEmployee("");
-    } catch (e) { showSnack("Failed.", "error"); }
+    } catch (e) { console.error(e); showSnack("Failed.", "error"); }
   };
 
   const handleReassign = async () => {
     if (!assignEmployeeId) return;
     try {
-      const r = await fetch(`http://localhost:5000/task/${assignTaskId}/assign-employee`, {
+      const r = await fetch(apiUrl(`/task/${assignTaskId}/assign-employee`), {
         method: "PUT",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ employeeId: assignEmployeeId }),
@@ -284,14 +285,14 @@ const Workspace = () => {
       if (!r.ok) { const e = await r.json(); showSnack(e.message || "Failed.", "error"); return; }
       showSnack(`"${assignTaskTitle}" reassigned.`);
       setAssignDialogOpen(false); setAssignEmployeeId(""); fetchTasks();
-    } catch (e) { console.log(e); }
+    } catch (e) { console.error(e); }
   };
 
   const handleDelete = async (id) => {
     try {
-      await fetch(`http://localhost:5000/task/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
+      await fetch(apiUrl(`/task/${id}`), { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
       fetchTasks();
-    } catch (e) { console.log(e); }
+    } catch (e) { console.error(e); }
   };
 
   const openAssign = (task) => {
@@ -299,8 +300,10 @@ const Workspace = () => {
     setAssignEmployeeId(task.assignedToEmployee?._id || ""); setAssignDialogOpen(true);
   };
 
-  const columns = STATUSES.map(s => ({ status: s, tasks: tasks.filter(t => t.status === s) }));
-  const runningCount = tasks.filter(t => t.isRunning).length;
+  const safeTasks = Array.isArray(tasks) ? tasks : [];
+  const safeEmployees = Array.isArray(employees) ? employees : [];
+  const columns = STATUSES.map(s => ({ status: s, tasks: safeTasks.filter(t => t.status === s) }));
+  const runningCount = safeTasks.filter(t => t.isRunning).length;
 
   // scrollbar style reused
   const thinScroll = {
@@ -329,7 +332,7 @@ const Workspace = () => {
             px="12px" py="5px" borderRadius="20px"
             sx={{ backgroundColor: theme.palette.background.alt, border: `1px solid ${isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)"}` }}
           >
-            <Typography sx={{ fontSize: "0.75rem", fontWeight: 600 }}>{tasks.length} tasks</Typography>
+            <Typography sx={{ fontSize: "0.75rem", fontWeight: 600 }}>{safeTasks.length} tasks</Typography>
           </Box>
 
           {/* running pill */}
@@ -359,7 +362,7 @@ const Workspace = () => {
       </Box>
 
       {/* ── WARNING ── */}
-      {employees.length === 0 && (
+      {safeEmployees.length === 0 && (
         <Box px="2rem" mb="12px">
           <Alert severity="warning" sx={{ borderRadius: "10px", fontSize: "0.8rem" }}>
             No approved employees. Approve employees before assigning tasks.
@@ -410,7 +413,7 @@ const Workspace = () => {
                 helperText={assignedToEmployee ? "✓ Will be notified instantly" : ""}
               >
                 <MenuItem value="">— Select —</MenuItem>
-                {employees.map(emp => (
+                {safeEmployees.map(emp => (
                   <MenuItem key={emp._id} value={emp._id}>
                     <Box display="flex" alignItems="center" gap="8px">
                       <Avatar sx={{ width: 18, height: 18, fontSize: "0.55rem", backgroundColor: "#6366f1" }}>
@@ -442,7 +445,7 @@ const Workspace = () => {
 
             <Box display="flex" justifyContent="flex-end">
               <Button
-                variant="contained" onClick={handleCreate} disabled={employees.length === 0}
+                variant="contained" onClick={handleCreate} disabled={safeEmployees.length === 0}
                 startIcon={<AddOutlined />}
                 sx={{ borderRadius: "8px", textTransform: "none", fontWeight: 600, px: "18px", py: "7px", fontSize: "0.82rem" }}
               >
@@ -562,7 +565,7 @@ const Workspace = () => {
           <TextField select fullWidth label="Select employee" value={assignEmployeeId} size="small"
             onChange={e => setAssignEmployeeId(e.target.value)}>
             <MenuItem value="">— Select —</MenuItem>
-            {employees.map(emp => (
+            {safeEmployees.map(emp => (
               <MenuItem key={emp._id} value={emp._id}>
                 <Box display="flex" alignItems="center" gap="8px">
                   <Avatar sx={{ width: 20, height: 20, fontSize: "0.6rem", backgroundColor: "#6366f1" }}>

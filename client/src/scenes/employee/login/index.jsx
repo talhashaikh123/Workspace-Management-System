@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { apiUrl } from "utils/api";
 import {
   Box,
   Button,
@@ -25,7 +26,7 @@ const EmployeeLogin = () => {
     setError("");
     setPendingState(null);
     try {
-      const response = await fetch("http://localhost:5000/employee/auth/login", {
+      const response = await fetch(apiUrl("/employee/auth/login"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
@@ -34,20 +35,21 @@ const EmployeeLogin = () => {
       const data = await response.json();
 
       if (response.status === 403) {
-        setPendingState(data.approvalStatus);
-        setError(data.message);
+        setPendingState(data?.approvalStatus);
+        setError(data?.message || "Employee approval is pending.");
         return;
       }
 
       if (!response.ok) {
-        setError(data.message || "Login failed");
+        setError(data?.message || "Login failed");
         return;
       }
 
-      localStorage.setItem("employeeToken", data.token);
-      localStorage.setItem("employee", JSON.stringify(data.employee));
+      localStorage.setItem("employeeToken", data?.token || "");
+      localStorage.setItem("employee", JSON.stringify(data?.employee || {}));
       navigate("/employee/dashboard");
     } catch (err) {
+      console.error(err);
       setError("Something went wrong. Please try again.");
     }
   };

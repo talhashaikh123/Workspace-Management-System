@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { apiUrl } from "utils/api";
 
 import {
   Box,
@@ -23,7 +24,7 @@ const Performance = () => {
   // FETCH PERFORMANCE
   const fetchPerformance = async () => {
     try {
-      const response = await fetch("http://localhost:5000/performance/all", {
+      const response = await fetch(apiUrl("/performance/all"), {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
@@ -32,11 +33,14 @@ const Performance = () => {
       const data = await response.json();
 
       // SORT BY EFFICIENCY
-      const sorted = data.sort((a, b) => b.efficiency - a.efficiency);
+      const sorted = (Array.isArray(data) ? data : []).sort(
+        (a, b) => (b?.efficiency || 0) - (a?.efficiency || 0)
+      );
 
       setMembers(sorted);
     } catch (error) {
-      console.log(error);
+      console.error(error);
+      setMembers([]);
     }
   };
 
@@ -63,7 +67,7 @@ const Performance = () => {
           },
         }}
       >
-        {members.map((member, index) => (
+        {(members || []).map((member, index) => (
           <Card
             key={index}
             sx={{

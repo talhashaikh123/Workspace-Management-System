@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { apiUrl } from "utils/api";
 
 import {
   Box,
@@ -25,7 +26,7 @@ const Users = () => {
   const fetchUsers = async () => {
     try {
       const response = await fetch(
-        "http://localhost:5000/user-management/all",
+        apiUrl("/user-management/all"),
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -35,16 +36,17 @@ const Users = () => {
 
       const data = await response.json();
 
-      setUsers(data);
+      setUsers(Array.isArray(data) ? data : []);
     } catch (error) {
-      console.log(error);
+      console.error(error);
+      setUsers([]);
     }
   };
 
   // DELETE USER
   const handleDeleteUser = async (id) => {
     try {
-      await fetch(`http://localhost:5000/user-management/${id}`, {
+      await fetch(apiUrl(`/user-management/${id}`), {
         method: "DELETE",
 
         headers: {
@@ -54,7 +56,7 @@ const Users = () => {
 
       fetchUsers();
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   };
 
@@ -80,7 +82,7 @@ const Users = () => {
           },
         }}
       >
-        {users.map((user) => (
+        {(users || []).map((user) => (
           <Card
             key={user._id}
             sx={{

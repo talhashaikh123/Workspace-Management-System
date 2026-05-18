@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { apiUrl } from "utils/api";
 
 import {
   Box,
@@ -41,7 +42,7 @@ const Projects = () => {
   // FETCH PROJECTS
   const fetchProjects = async () => {
     try {
-      const response = await fetch("http://localhost:5000/project/all", {
+      const response = await fetch(apiUrl("/project/all"), {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
@@ -49,16 +50,17 @@ const Projects = () => {
 
       const data = await response.json();
 
-      setProjects(data);
+      setProjects(Array.isArray(data) ? data : []);
     } catch (error) {
-      console.log(error);
+      console.error(error);
+      setProjects([]);
     }
   };
 
   // CREATE PROJECT
   const handleCreateProject = async () => {
     try {
-      const response = await fetch("http://localhost:5000/project/create", {
+      const response = await fetch(apiUrl("/project/create"), {
         method: "POST",
 
         headers: {
@@ -73,13 +75,11 @@ const Projects = () => {
           status,
           deadline,
 
-          userName: JSON.parse(localStorage.getItem("user")).name,
+          userName: JSON.parse(localStorage.getItem("user") || "{}")?.name,
         }),
       });
 
-      const data = await response.json();
-
-      console.log(data);
+      await response.json();
 
       fetchProjects();
 
@@ -88,13 +88,13 @@ const Projects = () => {
       setStatus("Planning");
       setDeadline("");
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   };
 
   const handleMarkCompleted = async (id) => {
     try {
-      await fetch(`http://localhost:5000/project/${id}`, {
+      await fetch(apiUrl(`/project/${id}`), {
         method: "PUT",
 
         headers: {
@@ -110,7 +110,7 @@ const Projects = () => {
 
       fetchProjects();
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   };
 
@@ -122,7 +122,7 @@ const Projects = () => {
 
   const handleDeleteProject = async (id) => {
     try {
-      await fetch(`http://localhost:5000/project/${id}`, {
+      await fetch(apiUrl(`/project/${id}`), {
         method: "DELETE",
 
         headers: {
@@ -132,7 +132,7 @@ const Projects = () => {
 
       fetchProjects();
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   };
 
@@ -260,7 +260,7 @@ const Projects = () => {
           },
         }}
       >
-        {projects.map((project) => (
+        {(projects || []).map((project) => (
           <Card
             key={project._id}
             sx={{

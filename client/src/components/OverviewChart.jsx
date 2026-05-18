@@ -10,7 +10,7 @@ const OverviewChart = ({ isDashboard = false, view }) => {
   const [totalSalesLine, totalUnitsLine] = useMemo(() => {
     if (!data) return [];
 
-    const { monthlyData } = data;
+    const monthlyData = data?.monthlyData || {};
     const totalSalesLine = {
       id: "totalSales",
       color: theme.palette.secondary.main,

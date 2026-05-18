@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { apiUrl } from "utils/api";
 
 import {
   Box,
@@ -22,7 +23,7 @@ const Overview = () => {
   // FETCH OVERVIEW
   const fetchOverview = async () => {
     try {
-      const response = await fetch("http://localhost:5000/overview/all", {
+      const response = await fetch(apiUrl("/overview/all"), {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
@@ -30,9 +31,9 @@ const Overview = () => {
 
       const data = await response.json();
 
-      setOverviewData(data);
+      setOverviewData(data || {});
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   };
 
@@ -46,8 +47,8 @@ const Overview = () => {
 
   // COMPLETION RATE
   const completionRate =
-    overviewData.totalProjects > 0
-      ? (overviewData.completedProjects / overviewData.totalProjects) * 100
+    (overviewData.totalProjects || 0) > 0
+      ? ((overviewData.completedProjects || 0) / overviewData.totalProjects) * 100
       : 0;
 
   return (

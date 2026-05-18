@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { apiUrl } from "utils/api";
 import {
   Box,
   Typography,
@@ -46,37 +47,39 @@ const Dashboard = () => {
 
   const fetchAnalytics = useCallback(async () => {
     try {
-      const res = await fetch("http://localhost:5000/analytics/overview", {
+      const res = await fetch(apiUrl("/analytics/overview"), {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
-      setAnalytics(data);
+      setAnalytics(data || {});
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   }, [token]);
 
   const fetchPendingCount = useCallback(async () => {
     try {
-      const res = await fetch("http://localhost:5000/employee/approval/pending", {
+      const res = await fetch(apiUrl("/employee/approval/pending"), {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
       setPendingCount(Array.isArray(data) ? data.length : 0);
     } catch (err) {
-      console.log(err);
+      console.error(err);
+      setPendingCount(0);
     }
   }, [token]);
 
   const fetchLiveTasks = useCallback(async () => {
     try {
-      const res = await fetch("http://localhost:5000/task/monitor", {
+      const res = await fetch(apiUrl("/task/monitor"), {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
       setLiveTasks(Array.isArray(data) ? data.slice(0, 8) : []);
     } catch (err) {
-      console.log(err);
+      console.error(err);
+      setLiveTasks([]);
     }
   }, [token]);
 
@@ -100,8 +103,8 @@ const Dashboard = () => {
   }
 
   const completionRate =
-    analytics.totalProjects > 0
-      ? (analytics.completedProjects / analytics.totalProjects) * 100
+    (analytics.totalProjects || 0) > 0
+      ? ((analytics.completedProjects || 0) / analytics.totalProjects) * 100
       : 0;
 
   return (
@@ -218,13 +221,13 @@ const Dashboard = () => {
           </Box>
         </Box>
 
-        {liveTasks.length === 0 ? (
+        {(liveTasks?.length || 0) === 0 ? (
           <Card sx={{ backgroundColor: theme.palette.background.alt, borderRadius: "1rem", p: "1.5rem", textAlign: "center" }}>
             <Typography color={theme.palette.secondary[300]}>No employee tasks yet.</Typography>
           </Card>
         ) : (
           <Box display="flex" flexDirection="column" gap="0.8rem">
-            {liveTasks.map((task) => (
+            {(liveTasks || []).map((task) => (
               <Card
                 key={task._id}
                 sx={{

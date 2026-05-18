@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { apiUrl } from "utils/api";
 
 import {
   Box,
@@ -21,7 +22,7 @@ const Settings = () => {
 
   const theme = useTheme();
 
-  const user = JSON.parse(localStorage.getItem("user"));
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
 
   const [name, setName] = useState(user?.name || "");
 
@@ -35,7 +36,7 @@ const Settings = () => {
 
   const handleSave = async () => {
     try {
-      const response = await fetch("http://localhost:5000/user/update", {
+      const response = await fetch(apiUrl("/user/update"), {
         method: "PUT",
 
         headers: {
@@ -54,11 +55,11 @@ const Settings = () => {
 
       const data = await response.json();
 
-      localStorage.setItem("user", JSON.stringify(data));
+      localStorage.setItem("user", JSON.stringify(data || {}));
 
       alert("Settings updated");
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   };
 

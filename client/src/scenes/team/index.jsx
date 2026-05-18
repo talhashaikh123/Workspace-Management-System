@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { apiUrl } from "utils/api";
 import {
   Box,
   Card,
@@ -44,20 +45,21 @@ const Team = () => {
 
   const fetchMembers = async () => {
     try {
-      const res = await fetch("http://localhost:5000/team/all", {
+      const res = await fetch(apiUrl("/team/all"), {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
       setMembers(Array.isArray(data) ? data : []);
     } catch (err) {
-      console.log(err);
+      console.error(err);
+      setMembers([]);
     }
   };
 
   const handleCreateMember = async () => {
     if (!name || !email) return;
     try {
-      await fetch("http://localhost:5000/team/create", {
+      await fetch(apiUrl("/team/create"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -68,19 +70,19 @@ const Team = () => {
       fetchMembers();
       setName(""); setEmail(""); setRole("Member");
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   };
 
   const handleDeleteMember = async (id) => {
     try {
-      await fetch(`http://localhost:5000/team/${id}`, {
+      await fetch(apiUrl(`/team/${id}`), {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
       fetchMembers();
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   };
 
@@ -89,9 +91,10 @@ const Team = () => {
   }, []);
 
   // Split: employee-linked vs manually added
-  const employeeMembers = members.filter((m) => m.employeeRef);
-  const manualMembers = members.filter((m) => !m.employeeRef);
-  const displayMembers = tab === 0 ? members : tab === 1 ? employeeMembers : manualMembers;
+  const safeMembers = Array.isArray(members) ? members : [];
+  const employeeMembers = safeMembers.filter((m) => m.employeeRef);
+  const manualMembers = safeMembers.filter((m) => !m.employeeRef);
+  const displayMembers = tab === 0 ? safeMembers : tab === 1 ? employeeMembers : manualMembers;
 
   return (
     <Box m="1.5rem 2.5rem">
@@ -151,7 +154,7 @@ const Team = () => {
         onChange={(_, v) => setTab(v)}
         sx={{ mb: "1.5rem", borderBottom: `1px solid ${theme.palette.divider}` }}
       >
-        <Tab label={`All Members (${members.length})`} />
+        <Tab label={`All Members (${safeMembers.length})`} />
         <Tab
           label={
             <Box display="flex" alignItems="center" gap="0.5rem">
@@ -164,7 +167,7 @@ const Team = () => {
       </Tabs>
 
       {/* MEMBER CARDS */}
-      {displayMembers.length === 0 ? (
+      {(displayMembers?.length || 0) === 0 ? (
         <Card sx={{ backgroundColor: theme.palette.background.alt, borderRadius: "1rem", p: "2rem", textAlign: "center" }}>
           <Typography color={theme.palette.secondary[300]}>
             {tab === 1
@@ -180,7 +183,7 @@ const Team = () => {
           columnGap="1.33%"
           sx={{ "& > div": { gridColumn: isNonMobile ? undefined : "span 4" } }}
         >
-          {displayMembers.map((member) => (
+          {(displayMembers || []).map((member) => (
             <Card
               key={member._id}
               sx={{
@@ -217,7 +220,7 @@ const Team = () => {
                       color: theme.palette.primary[600],
                     }}
                   >
-                    {member.name[0]}
+                    {member.name?.[0]}
                   </Avatar>
                 </Box>
 

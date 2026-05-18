@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { apiUrl } from "utils/api";
 import { Box, Button, TextField, Typography, useTheme } from "@mui/material";
 
 import { Link, useNavigate } from "react-router-dom";
@@ -13,7 +14,7 @@ const Login = () => {
 
   const handleLogin = async () => {
     try {
-      const response = await fetch("http://localhost:5000/auth/login", {
+      const response = await fetch(apiUrl("/auth/login"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -26,17 +27,15 @@ const Login = () => {
 
       const data = await response.json();
 
-      console.log(data);
-
-      if (data.token) {
+      if (data?.token) {
         localStorage.setItem("token", data.token);
 
-        localStorage.setItem("user", JSON.stringify(data.user));
+        localStorage.setItem("user", JSON.stringify(data.user || {}));
 
         navigate("/dashboard");
       }
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   };
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { apiUrl } from "utils/api";
 import {
   Box,
   Card,
@@ -87,13 +88,13 @@ const EmployeeDashboard = () => {
 
   const fetchStats = useCallback(async () => {
     try {
-      const res = await fetch("http://localhost:5000/employee/dashboard/stats", {
+      const res = await fetch(apiUrl("/employee/dashboard/stats"), {
         headers: { Authorization: `Bearer ${localStorage.getItem("employeeToken")}` },
       });
       const data = await res.json();
-      setStats(data);
+      setStats(data || {});
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   }, []);
 
@@ -107,6 +108,7 @@ const EmployeeDashboard = () => {
   if (!stats) {
     return <Box m="2rem">Loading...</Box>;
   }
+  const recentTasks = Array.isArray(stats.recentTasks) ? stats.recentTasks : [];
 
   const kpiCards = [
     {
@@ -270,11 +272,11 @@ const EmployeeDashboard = () => {
           <CardContent>
             <Typography variant="h4" fontWeight="bold" mb="1.5rem">Recent Tasks</Typography>
 
-            {stats.recentTasks.length === 0 ? (
+            {recentTasks.length === 0 ? (
               <Typography color={theme.palette.secondary[300]}>No tasks assigned yet.</Typography>
             ) : (
               <Box display="flex" flexDirection="column" gap="1rem">
-                {stats.recentTasks.map((task) => (
+                {recentTasks.map((task) => (
                   <Box
                     key={task._id}
                     display="flex"

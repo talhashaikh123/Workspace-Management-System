@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { apiUrl } from "utils/api";
 import {
   Box,
   Typography,
@@ -38,7 +39,7 @@ const EmployeeSettings = () => {
   const handleSaveProfile = async () => {
     setProfileMsg(null);
     try {
-      const response = await fetch("http://localhost:5000/employee/profile/update", {
+      const response = await fetch(apiUrl("/employee/profile/update"), {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -50,13 +51,14 @@ const EmployeeSettings = () => {
       const data = await response.json();
 
       if (!response.ok) {
-        setProfileMsg({ type: "error", text: data.message || "Update failed" });
+        setProfileMsg({ type: "error", text: data?.message || "Update failed" });
         return;
       }
 
-      localStorage.setItem("employee", JSON.stringify(data));
+      localStorage.setItem("employee", JSON.stringify(data || {}));
       setProfileMsg({ type: "success", text: "Profile updated successfully" });
     } catch (error) {
+      console.error(error);
       setProfileMsg({ type: "error", text: "Something went wrong" });
     }
   };
@@ -70,7 +72,7 @@ const EmployeeSettings = () => {
     }
 
     try {
-      const response = await fetch("http://localhost:5000/employee/profile/change-password", {
+      const response = await fetch(apiUrl("/employee/profile/change-password"), {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -82,7 +84,7 @@ const EmployeeSettings = () => {
       const data = await response.json();
 
       if (!response.ok) {
-        setPasswordMsg({ type: "error", text: data.message || "Password change failed" });
+        setPasswordMsg({ type: "error", text: data?.message || "Password change failed" });
         return;
       }
 
@@ -91,6 +93,7 @@ const EmployeeSettings = () => {
       setNewPassword("");
       setConfirmPassword("");
     } catch (error) {
+      console.error(error);
       setPasswordMsg({ type: "error", text: "Something went wrong" });
     }
   };
