@@ -104,3 +104,11 @@ mongoose
     console.log("MongoDB Error:");
     console.log(error);
   });
+
+  app.get("/", (req, res) => {
+  res.send("Backend Running");
+});
+
+/* ROUTES */
+app.use("/client", clientRoutes);
+app.use("/general", generalRoutes);
