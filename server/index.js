@@ -54,7 +54,15 @@ app.use(helmet.crossOriginResourcePolicy({ policy: "cross-origin" }));
 app.use(morgan("common"));
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: false }));
-app.use(cors());
+app.use(
+  cors({
+    origin: [
+      "http://localhost:3000",
+      "https://YOUR_FRONTEND.vercel.app",
+    ],
+    credentials: true,
+  })
+);
 
 /* ROUTES */
 app.use("/client", clientRoutes);
@@ -86,7 +94,13 @@ const PORT = process.env.PORT || 5000;
 mongoose
   .connect(process.env.MONGO_URL)
   .then(() => {
-    console.log("MongoDB connected");   // 👈 ADD THIS
-    app.listen(PORT, () => console.log(`Server Port: ${PORT}`));
+    console.log("MongoDB connected");
+
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
   })
-  .catch((error) => console.log("DB Error:", error));
+  .catch((error) => {
+    console.log("MongoDB Error:");
+    console.log(error);
+  });
