@@ -64,7 +64,7 @@ const Timer = ({ task, large = false }) => {
     if (!task.isRunning) return;
     const id = setInterval(() => setElapsed(live(task)), 1000);
     return () => clearInterval(id);
-  }, [task.isRunning, task.lastResumedAt, task.totalTime]);
+  }, [task]);
 
   return (
     <Box display="flex" alignItems="center" gap="4px">

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { apiUrl } from "utils/api";
 import {
   Box,
@@ -50,7 +50,7 @@ const Employees = () => {
 
   const token = localStorage.getItem("token");
 
-  const fetchEmployees = async () => {
+  const fetchEmployees = useCallback(async () => {
     try {
       const endpoint =
         tab === 0
@@ -68,7 +68,7 @@ const Employees = () => {
       console.error(err);
       setEmployees([]);
     }
-  };
+  }, [tab, token]);
 
   const handleApprove = async (id) => {
     try {
@@ -121,7 +121,7 @@ const Employees = () => {
 
   useEffect(() => {
     fetchEmployees();
-  }, [tab]);
+  }, [fetchEmployees]);
 
   return (
     <Box m="1.5rem 2.5rem">

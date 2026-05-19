@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { apiUrl } from "utils/api";
 import {
   Box,
@@ -18,7 +18,6 @@ import {
 } from "@mui/material";
 import {
   VerifiedOutlined,
-  PersonOutlined,
 } from "@mui/icons-material";
 import Header from "components/Header";
 
@@ -43,7 +42,7 @@ const Team = () => {
 
   const token = localStorage.getItem("token");
 
-  const fetchMembers = async () => {
+  const fetchMembers = useCallback(async () => {
     try {
       const res = await fetch(apiUrl("/team/all"), {
         headers: { Authorization: `Bearer ${token}` },
@@ -54,7 +53,7 @@ const Team = () => {
       console.error(err);
       setMembers([]);
     }
-  };
+  }, [token]);
 
   const handleCreateMember = async () => {
     if (!name || !email) return;
@@ -88,7 +87,7 @@ const Team = () => {
 
   useEffect(() => {
     fetchMembers();
-  }, []);
+  }, [fetchMembers]);
 
   // Split: employee-linked vs manually added
   const safeMembers = Array.isArray(members) ? members : [];

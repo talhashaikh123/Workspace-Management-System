@@ -2,8 +2,6 @@ import React, { useEffect, useState, useCallback } from "react";
 import { apiUrl } from "utils/api";
 import {
   Box,
-  Card,
-  CardContent,
   Typography,
   TextField,
   MenuItem,
@@ -192,7 +190,7 @@ const TaskCard = ({ task, theme, onAssign, onDelete }) => {
 
 // ─── EMPTY COLUMN ─────────────────────────────────────────────────────────────
 
-const EmptyCol = ({ accent, theme }) => (
+const EmptyCol = ({ theme }) => (
   <Box
     display="flex" flexDirection="column" alignItems="center" justifyContent="center"
     py="30px" borderRadius="8px"
@@ -520,7 +518,7 @@ const Workspace = () => {
                   }}
                 >
                   {colTasks.length === 0
-                    ? <EmptyCol accent={accent} theme={theme} />
+                    ? <EmptyCol theme={theme} />
                     : colTasks.map(task => (
                         <TaskCard
                           key={task._id} task={task} theme={theme}

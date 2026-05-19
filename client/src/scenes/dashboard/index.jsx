@@ -9,13 +9,11 @@ import {
   useMediaQuery,
   LinearProgress,
   Chip,
-  Badge,
   Button,
 } from "@mui/material";
 import {
   HourglassEmptyOutlined,
   PeopleOutlined,
-  AssignmentOutlined,
   PlayArrowOutlined,
 } from "@mui/icons-material";
 import Header from "components/Header";
